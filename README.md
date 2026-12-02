@@ -1,6 +1,173 @@
 # AgentWiki
 
-A local-first personal knowledge workspace shared by Codex and GitHub Copilot.
-An installation starts empty. Your personal records and credentials stay outside the source repository.
+A local-first personal knowledge workspace for Codex and GitHub Copilot.
 
-First release in development. MIT licensed. See `AGENTS.md` for development conventions.
+AgentWiki 保存个人资料、偏好、规则、服务与工作流，让不同会话和 Agent 通过同一个 Skill 与 CLI 按需查询、回写。附带本机 Web 看板，用于整理内容、核对来源和查看修订历史。
+
+**安装后的知识库为空。公开仓库只包含软件、文档和虚构测试数据。** 私人内容、客户端配置和凭证与代码分开存放。MIT 许可，第三方组件版权见 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES)。
+
+![AgentWiki 看板：分类、条目阅读、来源与修订记录（虚构演示资料）](docs/assets/workspace.jpg)
+
+## 第一版
+
+- 五类知识条目，带来源、范围、标签和确认状态；中文关键词查询、范围上下文和完整修订历史。
+- CLI 与 UI 共用存储逻辑；修改必须指定版本，防止并发覆盖。归档保留历史。
+- 凭证引用与普通知识分开；支持系统密钥环、环境变量、独立文件和工具原生认证。
+- Codex / Copilot 指引与总 Skill 的预览、安装、备份和回滚。
+- 旧 Markdown Wiki 的提取、人工整理、预检和事务导入；导入后默认待确认。
+- 分类、搜索、编辑、历史、深浅主题、窄屏布局、私人备份下载，以及看板服务的打开、复用与关闭。
+
+第一版使用 **总 Skill + 按需展开 + CLI**。不含 Hook、MCP、后台线程采集或自动云同步。它依靠 Agent 实际读取指引，不能保证每轮自动触发，也不会更新已有对话上下文。跨 Agent 共享同一实例已支持；跨机器目前通过显式备份/恢复，尚无双向合并或实时同步。
+
+## 安装
+
+需要 Python 3.11+。从 [Releases](https://github.com/ZhuchenZhong/AgentWiki/releases) 下载 `.whl`，安装到独立虚拟环境。以下路径均可自行选择。
+
+Windows PowerShell：
+
+```powershell
+python -m venv "$HOME/AgentWiki-app"
+& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.0-py3-none-any.whl
+& "$HOME/AgentWiki-app/Scripts/agentwiki.exe" --instance "$HOME/AgentWiki-data" init --name "我的 Wiki"
+```
+
+macOS / Linux：
+
+```sh
+python3 -m venv "$HOME/AgentWiki-app"
+"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.0-py3-none-any.whl
+"$HOME/AgentWiki-app/bin/agentwiki" --instance "$HOME/AgentWiki-data" init --name "My Wiki"
+```
+
+下面的示例假定已激活安装环境，并使用 `--instance PATH` 指定私人数据目录。也可设置 `AGENTWIKI_HOME`；未指定时默认 `~/.agentwiki`，需先 `init`。不要在公开源码目录中存放私人实例。
+
+## 注册并打开看板
+
+```sh
+agentwiki --instance PATH register plan codex
+agentwiki --instance PATH register plan copilot
+# 核对预览后执行：
+agentwiki --instance PATH register apply codex
+agentwiki --instance PATH register apply copilot
+agentwiki --instance PATH register status codex
+```
+
+注册默认使用 `$CODEX_HOME` / `~/.codex` 与 `$COPILOT_HOME` / `~/.copilot`，可通过 `--agent-home` 显式指定。只在客户端目录安装指引与 Skill，程序和数据仍位于各自目录。安装后新开会话验证发现、查询和回写。
+
+在 Codex 中输入 `$agentwiki open-dashboard`，在 Copilot 中输入 `/agentwiki open-dashboard`；关闭对应 `close-dashboard`，也支持自然语言请求。Skill 引导 Agent 调用下列 CLI，不修改客户端内置命令解析器：
+
+```sh
+agentwiki --instance PATH workspace open
+agentwiki --instance PATH workspace status
+agentwiki --instance PATH workspace stop
+```
+
+`open` 会复用本实例已运行的服务，并打开浏览器；终端命令立即返回。默认端口为 `127.0.0.1:47831`，占用或不可用时选择空闲端口并返回实际地址。没有系统开机启动项。只关闭标签页不会停止服务；点击页面的“关闭看板”可停止服务并尝试关闭标签页。浏览器不允许自行关闭时会显示关闭说明。`workspace open --no-browser` 只启动并返回地址。
+
+调试时可前台运行 `agentwiki --instance PATH serve --no-browser`；`--port N` 严格使用指定端口，`--port 0` 自动分配。
+
+已有 Wiki 接入需要精确替换：`--legacy-block FILE` 指定原指引的完整区块，`--replace-skill` 允许备份后替换旧 Skill。不要先手动删除入口。安装返回 `rollback_id`，可执行 `agentwiki register rollback codex ROLLBACK_ID`。安装后若文件又被修改，回滚会拒绝覆盖。`register status` 只核验文件与实例路径，不证明模型已经调用。
+
+接入语法参考 [Codex Skills](https://learn.chatgpt.com/docs/build-skills) 与 [Copilot Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)。
+
+## 查询与回写
+
+```sh
+agentwiki --instance PATH status
+agentwiki --instance PATH context --scope project:example --budget 12000
+agentwiki --instance PATH search "回答 风格" --kind preference
+agentwiki --instance PATH read RECORD_ID
+agentwiki --instance PATH history RECORD_ID
+```
+
+`context` 只返回适用范围内已确认的规则与偏好，包含 `global`，不会预加载个人资料或凭证。预算单位是序列化字符数；出现 `omitted` 时继续定向查询。`search` 多关键词按 AND 匹配，默认只查已确认条目，上限 100，可通过 `--limit` 调到 1000；`--status all` 包含其他状态。
+
+将虚构示例保存为**私人临时目录**中的 `record.json`：
+
+```json
+{
+  "kind": "preference",
+  "title": "回答风格",
+  "body": "先说明结果，再补充必要依据。",
+  "source": "示例用户于 2026-12-03 明确提出",
+  "scope": "global",
+  "status": "active",
+  "tags": ["沟通"]
+}
+```
+
+```sh
+agentwiki --instance PATH create --file record.json --actor codex
+agentwiki --instance PATH update RECORD_ID --file changes.json --expect 1 --actor copilot
+```
+
+`changes.json` 仅需包含修改字段，如 `{"body":"修正后的内容"}`。`--file -` 从 stdin 读取 JSON。并发修改返回 `revision_conflict`，须重新读取、协调后更新；不能猜测版本重试。归档使用 `{"status":"archived"}`。
+
+| 字段 | 约定 |
+| --- | --- |
+| `kind` | `profile` / `preference` / `rule` / `service` / `workflow` |
+| `title`, `body`, `source` | 必填非空文本；来源说明谁在何时陈述或核实 |
+| `scope` | 默认 `global`；项目约定使用独立范围，如 `project:example` |
+| `status` | 默认 `draft`；确认后 `active`，失效后 `archived` |
+| `tags` | 字符串列表，默认空 |
+
+CLI 通常输出 JSON：成功 `{ "ok": true, "data": ... }`；业务错误输出 stderr，退出码 2，版本冲突为 3。帮助、参数解析与前台服务启动消息为文本；`secret run` 保留子进程输出与退出码。
+
+## 凭证
+
+```sh
+agentwiki --instance PATH secret set my-service
+agentwiki --instance PATH secret ref github --provider native --locator "gh auth status"
+agentwiki --instance PATH secret ref api --provider env --locator MY_API_KEY
+agentwiki --instance PATH secret list
+agentwiki --instance PATH secret check api
+agentwiki --instance PATH secret run api --env SERVICE_TOKEN -- python trusted_task.py
+```
+
+`secret set` 在交互终端隐藏输入，将值保存在 Windows Credential Manager、macOS Keychain 或 Linux Secret Service。无支持的后端会报错，不退回明文文件。知识正文通过 `secret://my-service` 引用。
+
+`file` 引用要求绝对路径，文件仅含一个 UTF-8 凭证值；JSON 配置中的值需在迁移时单独提取到密钥环或独立私有文件。`native` 只记录原工具认证入口，验证通过原工具完成，不导出 Token。已有别名不会被静默覆盖；轮换时建立新别名、更新服务引用，再通过原生凭据管理器退役旧值。
+
+密钥值不出现在知识检索、UI 或 JSON 备份中。`secret run` 将值注入指定子进程；该进程仍可能自行输出，因此只运行已授权、可信的程序。已知密钥格式检测只是防误填，不能识别任意密码。个人资料数据库未加密，应使用系统账户权限和磁盘保护。
+
+## 迁移、备份与跨机器转移
+
+旧 Wiki 的提取、整理、替换与退役步骤见 [migration.md](docs/migration.md)。所有实际迁移均需显式执行，发布新代码不会替换现有绑定。
+
+```sh
+agentwiki --instance PATH backup private-backup.json
+agentwiki --instance NEW_EMPTY_PATH init
+agentwiki --instance NEW_EMPTY_PATH restore private-backup.json
+agentwiki --instance PATH export private-markdown-directory
+```
+
+JSON 备份保存记录、历史、凭证引用和导入记录；只允许恢复到空实例，校验失败不部分写入。Markdown 导出便于阅读，不含完整修订链。备份默认拒绝覆盖同名文件。
+
+**备份含私人信息，请选择私人保存和传输位置。** 密钥值、外部文件、附件和脚本需独立备份。换机器后重新绑定凭证并注册客户端，文件路径和系统密钥环不会自动跨平台迁移。不要让 Git、网盘或多台机器同时写运行中的 SQLite 文件。
+
+## 从源码开发
+
+需要 Python 3.11+、Node.js 24+ 和 uv。先构建 UI，再安装 Python 环境：
+
+```sh
+git clone https://github.com/ZhuchenZhong/AgentWiki.git
+cd AgentWiki
+npm ci --prefix web
+npm run build --prefix web
+uv sync --locked --all-groups
+uv run agentwiki --instance .local/demo init --name Demo
+uv run agentwiki --instance .local/demo workspace open
+uv run pytest -q
+uv run ruff check src tests hatch_build.py
+uv run python -m build
+```
+
+UI 修改后重建并刷新页面，Python 服务代码修改后关闭并重新打开看板。发行包内含静态资源，使用者不需要 Node.js；缺少 UI 的构建会明确失败。源码包也附带静态资源。
+
+`src/agentwiki/` 包含存储、CLI、接入和本机服务；`web/` 为 React/Tabler 看板；`tests/` 验证数据保护、迁移、注册与 HTTP 边界。采用 Git Flow、Conventional Commits 和无扩展名 [CHANGELOG](CHANGELOG)。
+
+## 部署边界
+
+0.1 是单用户本机软件。看板只监听 `127.0.0.1`，有会话 Cookie、Host/Origin 校验及 CSP；不提供多用户登录或远程访问控制。同一系统用户的进程仍可访问实例。请勿通过 Tunnel、反向代理或公网端口发布私人看板。
+
+UI 的信息密度与目录/详情结构参考 [PowerContext](https://github.com/oceanbase/powercontext) 的公开界面。AgentWiki 为独立实现，定位是跨 Agent 的个人资料、偏好与规则。界面使用 MIT 的 Tabler、React 与 Heroicons。

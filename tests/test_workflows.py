@@ -237,6 +237,10 @@ def test_linked_legacy_skill_is_preserved(tmp_path, store):
 
 
 def test_default_port_falls_back_but_explicit_port_does_not(store, monkeypatch):
+    def unavailable_dns(_host):
+        pytest.fail("Loopback startup must not depend on a DNS resolver")
+
+    monkeypatch.setattr(server_module.socket, "getfqdn", unavailable_dns)
     occupied = WorkspaceServer(store, 0)
     monkeypatch.setattr(server_module, "DEFAULT_PORT", occupied.server_port)
     try:

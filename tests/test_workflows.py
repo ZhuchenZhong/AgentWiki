@@ -95,8 +95,9 @@ def test_backup_restore_preserves_history_not_secret_values(tmp_path, store, mon
 
 
 def test_credential_values_never_enter_records(store, monkeypatch):
-    with pytest.raises(WikiError, match="Possible credential"):
+    with pytest.raises(WikiError, match="Possible credential") as error:
         store.create(record(body="-----BEGIN PRIVATE KEY-----"))
+    assert "secret set" not in str(error.value)
     secrets.add_reference(store, "example", "env", "WIKI_TEST_SECRET")
     monkeypatch.setenv("WIKI_TEST_SECRET", "synthetic-private-value")
     assert secrets.resolve(store, "example") == "synthetic-private-value"
@@ -202,6 +203,47 @@ def test_registration_preview_install_and_exact_rollback(tmp_path, store, client
     register.rollback(client, installed["rollback_id"], home)
     assert instructions.read_bytes() == original
     assert not (home / "skills" / "agentwiki").exists()
+
+
+@pytest.mark.parametrize("client", ["codex", "copilot"])
+def test_reregistration_uses_instance_rules_without_copying_private_content(tmp_path, store, client):
+    home = tmp_path / client
+    home.mkdir()
+    instructions = home / register.CLIENTS[client][2]
+    instructions.write_text("Keep unrelated instructions.\n", encoding="utf-8")
+    config = home / "settings.json"
+    config.write_bytes(b'{"unrelated":true}\n')
+    store.create(
+        record(kind="rule", title="Credential storage", body="PRIVATE_POLICY_SENTINEL: use files.")
+    )
+    before = store.snapshot()
+    register.apply(store, client, home)
+    skill = home / "skills" / "agentwiki"
+    guide = skill / "references" / "credentials.md"
+    previous = b"Legacy guidance: Backups contain references, never values.\n"
+    guide.write_bytes(previous)
+
+    preview = register.plan(store, client, home, replace_skill=True)
+    assert guide.read_bytes() == previous
+    credentials = preview["files"]["references/credentials.md"]
+    assert "current credential-storage and backup rules" in credentials
+    assert "do not use it when the instance requires file storage" in credentials
+    assert "CLI database backups" in credentials and "complete private backup" in credentials
+    assert "PRIVATE_POLICY_SENTINEL" not in json.dumps(preview)
+
+    result = register.apply(store, client, home, replace_skill=True)
+    assert guide.read_text(encoding="utf-8") == credentials
+    assert register.inspect(client, home, store.root)["matches_instance"]
+    assert "Keep unrelated instructions." in instructions.read_text(encoding="utf-8")
+    assert config.read_bytes() == b'{"unrelated":true}\n'
+    after = store.snapshot()
+    assert {k: v for k, v in after.items() if k != "created_at"} == {
+        k: v for k, v in before.items() if k != "created_at"
+    }
+    backup = home / ".agentwiki-backups" / result["rollback_id"]
+    assert (backup / "skill.before" / "references" / "credentials.md").read_bytes() == previous
+    register.rollback(client, result["rollback_id"], home)
+    assert guide.read_bytes() == previous
 
 
 def test_linked_legacy_skill_is_preserved(tmp_path, store):

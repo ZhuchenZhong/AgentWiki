@@ -2,16 +2,20 @@
 :project AgentWiki
 :author k1d
 :desc Shared personal knowledge for agents
-:version 0.1.0
+:version 0.1.1
 :last_update 2026/12/03
 '''
 
 :history
     Unreleased
+        :brief No pending changes
+
+    0.1.1 - 2026/12/03
         :brief Respect instance credential rules during client registration
         - fix: Generated Skills read instance storage rules before choosing a credential provider
         - fix: Distinguish database snapshots from complete private backups in credential guidance
         - fix: Credential validation messages no longer prescribe the system keyring
+        - fix: Build wheels from source archives without duplicating workspace assets
         - test: Re-registration preserves client configuration, private rules and rollback copies
 
     0.1.0 - 2026/12/03

@@ -27,7 +27,7 @@ Windows PowerShell：
 
 ```powershell
 python -m venv "$HOME/AgentWiki-app"
-& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.1-py3-none-any.whl
+& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.2-py3-none-any.whl
 & "$HOME/AgentWiki-app/Scripts/agentwiki.exe" --instance "$HOME/AgentWiki-data" init --name "我的 Wiki"
 ```
 
@@ -35,7 +35,7 @@ macOS / Linux：
 
 ```sh
 python3 -m venv "$HOME/AgentWiki-app"
-"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.1-py3-none-any.whl
+"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.2-py3-none-any.whl
 "$HOME/AgentWiki-app/bin/agentwiki" --instance "$HOME/AgentWiki-data" init --name "My Wiki"
 ```
 
@@ -169,6 +169,8 @@ uv run python -m build
 UI 修改后重建并刷新页面，Python 服务代码修改后关闭并重新打开看板。发行包内含静态资源，使用者不需要 Node.js；缺少 UI 的构建会明确失败。源码包也附带静态资源。
 
 `src/agentwiki/` 包含存储、CLI、接入和本机服务；`web/` 为 React/Tabler 看板；`tests/` 验证数据保护、迁移、注册与 HTTP 边界。采用 Git Flow、Conventional Commits 和无扩展名 [CHANGELOG](CHANGELOG)。
+
+GitHub Actions 会自动检查各开发分支和 PR，在 Windows、macOS、Linux 上测试、构建并保留安装包。版本标签通过全部检查后，自动将云端构建的 wheel、源码包和 SHA256SUMS 发布到 Releases。普通分支构建不会发布版本。分支关系、发布步骤和故障处理见 [发布流程](docs/releasing.md)。
 
 ## 部署边界
 

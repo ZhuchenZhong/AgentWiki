@@ -17,4 +17,3 @@ build/
 src/agentwiki/static/assets/
 src/agentwiki/static/index.html
 web/dist/
-web/.astryx/

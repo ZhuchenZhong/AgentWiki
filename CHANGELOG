@@ -2,10 +2,23 @@
 :project AgentWiki
 :author k1d
 :desc Shared personal knowledge for agents
-:version Unreleased
+:version 0.1.0
 :last_update 2026/12/03
 '''
 
 :history
     Unreleased
+        :brief No pending changes
+
+    0.1.0 - 2026/12/03
         :brief First public implementation
+        - feat: Empty private instances with profiles, preferences, rules, services and workflows
+        - feat: Shared CLI and dashboard storage with scoped search, revisions and conflict protection
+        - feat: Codex and Copilot Skill registration with preview, backups and rollback
+        - feat: Explicit open-dashboard and close-dashboard routing with reusable local service
+        - feat: Credential references with OS keyring, environment, file and native-tool providers
+        - feat: Reviewed Markdown migration, transactional import, private backup and restore
+        - feat: Redesigned reading workspace with search, editing, history, themes and mobile layout
+        - fix: Start the loopback server without reverse DNS delays on macOS
+        - build: Installable Python package with bundled UI and MIT third-party notices
+        - docs: Installation, migration and retirement guidance with first-version boundaries

@@ -1,0 +1,11 @@
+'''
+:project AgentWiki
+:author k1d
+:desc Shared personal knowledge for agents
+:version Unreleased
+:last_update 2026/12/03
+'''
+
+:history
+    Unreleased
+        :brief First public implementation

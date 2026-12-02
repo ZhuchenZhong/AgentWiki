@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentwiki"
+version = "0.1.0"
+description = "A local-first personal knowledge workspace shared by Codex and Copilot."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "k1d"}]
+dependencies = ["keyring>=25,<27"]
+
+[project.scripts]
+agentwiki = "agentwiki.cli:main"
+
+[project.urls]
+Repository = "https://github.com/ZhuchenZhong/AgentWiki"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentwiki"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/agentwiki/static" = "agentwiki/static"
+
+[dependency-groups]
+dev = ["build>=1.2", "pytest>=8", "ruff>=0.11"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

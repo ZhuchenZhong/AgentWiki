@@ -68,6 +68,8 @@ agentwiki --instance PATH workspace stop
 
 已有 Wiki 接入需要精确替换：`--legacy-block FILE` 指定原指引的完整区块，`--replace-skill` 允许备份后替换旧 Skill。不要先手动删除入口。安装返回 `rollback_id`，可执行 `agentwiki register rollback codex ROLLBACK_ID`。安装后若文件又被修改，回滚会拒绝覆盖。`register status` 只核验文件与实例路径，不证明模型已经调用。
 
+升级程序后，重新执行 `register plan CLIENT --replace-skill`，核对后再 `apply`。这会重新生成受管理的 Skill，并备份旧版本；长期存储偏好应保存为实例中的规则，生成的指引会要求 Agent 在凭据操作前按需读取，而不把某一用户的偏好固定到所有安装中。不相关的客户端指引和配置保留。
+
 接入语法参考 [Codex Skills](https://learn.chatgpt.com/docs/build-skills) 与 [Copilot Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)。
 
 ## 查询与回写
@@ -115,8 +117,10 @@ CLI 通常输出 JSON：成功 `{ "ok": true, "data": ... }`；业务错误输�
 
 ## 凭证
 
+先查询实例内已确认的凭据存储和备份规则，再选择 provider。没有明确约定时先确认存储位置，不因示例顺序默认使用密钥环；既有工具原生认证继续由该工具管理。
+
 ```sh
-agentwiki --instance PATH secret set my-service
+agentwiki --instance PATH secret ref my-service --provider file --locator ABSOLUTE_SECRET_FILE
 agentwiki --instance PATH secret ref github --provider native --locator "gh auth status"
 agentwiki --instance PATH secret ref api --provider env --locator MY_API_KEY
 agentwiki --instance PATH secret list
@@ -124,9 +128,9 @@ agentwiki --instance PATH secret check api
 agentwiki --instance PATH secret run api --env SERVICE_TOKEN -- python trusted_task.py
 ```
 
-`secret set` 在交互终端隐藏输入，将值保存在 Windows Credential Manager、macOS Keychain 或 Linux Secret Service。无支持的后端会报错，不退回明文文件。知识正文通过 `secret://my-service` 引用。
+实例规则选择系统密钥环时，可用 `secret set ALIAS` 在交互终端隐藏输入，将值保存在 Windows Credential Manager、macOS Keychain 或 Linux Secret Service。无支持的后端会报错，不退回明文文件；要求文件存储的实例不使用此命令。知识正文通过 `secret://my-service` 引用。
 
-`file` 引用要求绝对路径，文件仅含一个 UTF-8 凭证值；JSON 配置中的值需在迁移时单独提取到密钥环或独立私有文件。`native` 只记录原工具认证入口，验证通过原工具完成，不导出 Token。已有别名不会被静默覆盖；轮换时建立新别名、更新服务引用，再通过原生凭据管理器退役旧值。
+`file` 引用要求绝对路径，文件仅含一个 UTF-8 凭证值，位置遵循实例规则，例如私人实例的 `credentials/` 目录。JSON 配置中的值需按所选 provider 单独迁移。`native` 只记录原工具认证入口，验证通过原工具完成，不导出 Token。已有别名不会被静默覆盖；轮换时建立新别名、更新服务引用，再按对应 provider 和授权范围退役旧值。
 
 密钥值不出现在知识检索、UI 或 JSON 备份中。`secret run` 将值注入指定子进程；该进程仍可能自行输出，因此只运行已授权、可信的程序。已知密钥格式检测只是防误填，不能识别任意密码。个人资料数据库未加密，应使用系统账户权限和磁盘保护。
 
@@ -143,7 +147,7 @@ agentwiki --instance PATH export private-markdown-directory
 
 JSON 备份保存记录、历史、凭证引用和导入记录；只允许恢复到空实例，校验失败不部分写入。Markdown 导出便于阅读，不含完整修订链。备份默认拒绝覆盖同名文件。
 
-**备份含私人信息，请选择私人保存和传输位置。** 密钥值、外部文件、附件和脚本需独立备份。换机器后重新绑定凭证并注册客户端，文件路径和系统密钥环不会自动跨平台迁移。不要让 Git、网盘或多台机器同时写运行中的 SQLite 文件。
+**备份含私人信息，请选择私人保存和传输位置。** CLI 的 JSON 数据库备份不包含凭据文件内容。完整私人备份还应按实例规则保存凭据文件、附件、脚本和必要的外部资源，并采用一致的数据库快照；密钥环和工具原生认证按各自恢复或重新认证流程处理，不为备份额外导出 Token。换机器后重新绑定凭证并注册客户端，文件路径和系统密钥环不会自动跨平台迁移。不要让 Git、网盘或多台机器同时写运行中的 SQLite 文件。
 
 ## 从源码开发
 

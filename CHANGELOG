@@ -2,12 +2,15 @@
 :project AgentWiki
 :author k1d
 :desc Shared personal knowledge for agents
-:version Unreleased
+:version 0.1.0
 :last_update 2026/12/03
 '''
 
 :history
     Unreleased
+        :brief No pending changes
+
+    0.1.0 - 2026/12/03
         :brief First public implementation
         - feat: Empty private instances with profiles, preferences, rules, services and workflows
         - feat: Shared CLI and dashboard storage with scoped search, revisions and conflict protection

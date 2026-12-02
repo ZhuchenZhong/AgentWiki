@@ -2,12 +2,15 @@
 :project AgentWiki
 :author k1d
 :desc Shared personal knowledge for agents
-:version 0.1.1
+:version 0.1.2
 :last_update 2026/12/03
 '''
 
 :history
     Unreleased
+        :brief No pending changes
+
+    0.1.2 - 2026/12/03
         :brief Cloud validation and automatic release builds
         - ci: Validate feature and hotfix branches and retain packages from all three platforms
         - ci: Publish tested cloud artifacts for version tags only after every platform succeeds

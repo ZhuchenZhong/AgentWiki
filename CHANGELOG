@@ -8,7 +8,11 @@
 
 :history
     Unreleased
-        :brief No pending changes
+        :brief Cloud validation and automatic release builds
+        - ci: Validate feature and hotfix branches and retain packages from all three platforms
+        - ci: Publish tested cloud artifacts for version tags only after every platform succeeds
+        - test: Check package versions, bundled UI and clean wheel installation with both clients
+        - docs: Explain release and hotfix branch origins and the tag-driven release workflow
 
     0.1.1 - 2026/12/03
         :brief Respect instance credential rules during client registration

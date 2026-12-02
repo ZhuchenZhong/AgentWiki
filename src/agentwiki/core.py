@@ -91,7 +91,8 @@ def validate(data):
     result["tags"] = sorted(set(tag.strip() for tag in result["tags"]))
     if SECRET_PATTERN.search(dumps(result)):
         raise WikiError(
-            "Possible credential detected. Store it with secret set; use secret://alias."
+            "Possible credential detected. Follow the instance's credential-storage rules; "
+            "use secret://alias in records."
         )
     return result
 

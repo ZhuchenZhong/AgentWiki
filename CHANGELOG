@@ -19,5 +19,6 @@
         - feat: Credential references with OS keyring, environment, file and native-tool providers
         - feat: Reviewed Markdown migration, transactional import, private backup and restore
         - feat: Redesigned reading workspace with search, editing, history, themes and mobile layout
+        - fix: Start the loopback server without reverse DNS delays on macOS
         - build: Installable Python package with bundled UI and MIT third-party notices
         - docs: Installation, migration and retirement guidance with first-version boundaries

@@ -8,7 +8,10 @@
 
 :history
     Unreleased
-        :brief No pending changes
+        :brief Load applicable Wiki rules before starting project work
+        - fix: Generated client instructions and Skills explicitly cover ordinary project work
+        - fix: Load global and applicable project rules before planning, coding, reviews and tests
+        - test: Re-registration preserves the project preflight instruction and exact rollback copies
 
     0.1.3 - 2026/12/06
         :brief Foreground dashboard launchers

@@ -54,6 +54,8 @@ agentwiki --instance PATH register status codex
 
 注册默认使用 `$CODEX_HOME` / `~/.codex` 与 `$COPILOT_HOME` / `~/.copilot`，可通过 `--agent-home` 显式指定。只在客户端目录安装指引与 Skill，程序和数据仍位于各自目录。安装后新开会话验证发现、查询和回写。
 
+生成的全局入口和 Skill 均明确要求：开始项目规划、编程、审查、测试或执行项目命令前，先读 Skill，运行 `status`，再通过 `context --scope PROJECT_SCOPE` 读取适用规则（包含全局规则）。项目 scope 尚未确定时先读 `context --scope global`。普通编程任务也适用，不必等任务提到 Wiki；个人资料和服务信息仍按需查询，不预加载凭据。该要求是客户端指引，不是 Hook 强制拦截；已有聊天需要重新读取。
+
 在 Codex 中输入 `$agentwiki open-dashboard`，在 Copilot 中输入 `/agentwiki open-dashboard`；关闭对应 `close-dashboard`，也支持自然语言请求。Skill 引导 Agent 调用下列 CLI，不修改客户端内置命令解析器：
 
 ```sh

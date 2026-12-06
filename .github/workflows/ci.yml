@@ -48,6 +48,8 @@ jobs:
           path: |
             dist/*.whl
             dist/*.tar.gz
+            dist/start-dashboard.cmd
+            dist/start-dashboard.sh
             dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 14
@@ -92,9 +94,9 @@ jobs:
             echo "Release already published; refusing to replace its artifacts."
             exit 1
           elif [ "$state" = true ]; then
-            gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS --clobber
+            gh release upload "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/start-dashboard.cmd dist/start-dashboard.sh dist/SHA256SUMS --clobber
             gh release edit "$RELEASE_TAG" --notes-file dist/release-notes.md
           else
-            gh release create "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/SHA256SUMS --verify-tag --draft --title "AgentWiki ${RELEASE_TAG#v}" --notes-file dist/release-notes.md
+            gh release create "$RELEASE_TAG" dist/*.whl dist/*.tar.gz dist/start-dashboard.cmd dist/start-dashboard.sh dist/SHA256SUMS --verify-tag --draft --title "AgentWiki ${RELEASE_TAG#v}" --notes-file dist/release-notes.md
           fi
           gh release edit "$RELEASE_TAG" --draft=false --latest

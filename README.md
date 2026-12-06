@@ -27,7 +27,7 @@ Windows PowerShell：
 
 ```powershell
 python -m venv "$HOME/AgentWiki-app"
-& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.2-py3-none-any.whl
+& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.3-py3-none-any.whl
 & "$HOME/AgentWiki-app/Scripts/agentwiki.exe" --instance "$HOME/AgentWiki-data" init --name "我的 Wiki"
 ```
 
@@ -35,7 +35,7 @@ macOS / Linux：
 
 ```sh
 python3 -m venv "$HOME/AgentWiki-app"
-"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.2-py3-none-any.whl
+"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.3-py3-none-any.whl
 "$HOME/AgentWiki-app/bin/agentwiki" --instance "$HOME/AgentWiki-data" init --name "My Wiki"
 ```
 
@@ -64,7 +64,19 @@ agentwiki --instance PATH workspace stop
 
 `open` 会复用本实例已运行的服务，并打开浏览器；终端命令立即返回。默认端口为 `127.0.0.1:47831`，占用或不可用时选择空闲端口并返回实际地址。没有系统开机启动项。只关闭标签页不会停止服务；点击页面的“关闭看板”可停止服务并尝试关闭标签页。浏览器不允许自行关闭时会显示关闭说明。`workspace open --no-browser` 只启动并返回地址。
 
-调试时可前台运行 `agentwiki --instance PATH serve --no-browser`；`--port N` 严格使用指定端口，`--port 0` 自动分配。
+希望看板随启动窗口关闭时停止，可从 [Releases](https://github.com/ZhuchenZhong/AgentWiki/releases) 下载 `start-dashboard.cmd` 或 `start-dashboard.sh`，并用 SHA256SUMS 核验；源码见 [Windows 启动脚本](scripts/start-dashboard.cmd) 和 [macOS / Linux 启动脚本](scripts/start-dashboard.sh)。把脚本放在自己的安装目录，默认布局为脚本旁的 `app/`（Python 虚拟环境）和 `data/`（已有私人实例）。Windows 双击 `start-dashboard.cmd`；macOS / Linux 执行 `sh ./start-dashboard.sh`。
+
+脚本自动打开浏览器，并在当前窗口运行服务。按 `Ctrl+C`、关闭启动窗口或点击页面的“关闭看板”都会停止此次服务；不删除 Wiki 内容。停止服务不会强制关闭浏览器标签页。此模式直接运行前台 `serve`，不启动后台服务；`workspace status/stop` 管理的是 `workspace open` 创建的后台服务，切换模式前请先停止原后台服务。
+
+其他目录布局可设置 `AGENTWIKI_PYTHON` 和 `AGENTWIKI_HOME`。例如使用上面的 PowerShell 安装路径：
+
+```powershell
+$env:AGENTWIKI_PYTHON = "$HOME/AgentWiki-app/Scripts/python.exe"
+$env:AGENTWIKI_HOME = "$HOME/AgentWiki-data"
+& ./start-dashboard.cmd
+```
+
+脚本允许转交 `serve` 参数，例如 `--no-browser` 不自动打开浏览器，`--port N` 严格使用指定端口，`--port 0` 自动分配。也可直接前台运行 `agentwiki --instance PATH serve`。
 
 已有 Wiki 接入需要精确替换：`--legacy-block FILE` 指定原指引的完整区块，`--replace-skill` 允许备份后替换旧 Skill。不要先手动删除入口。安装返回 `rollback_id`，可执行 `agentwiki register rollback codex ROLLBACK_ID`。安装后若文件又被修改，回滚会拒绝覆盖。`register status` 只核验文件与实例路径，不证明模型已经调用。
 
@@ -170,7 +182,7 @@ UI 修改后重建并刷新页面，Python 服务代码修改后关闭并重新�
 
 `src/agentwiki/` 包含存储、CLI、接入和本机服务；`web/` 为 React/Tabler 看板；`tests/` 验证数据保护、迁移、注册与 HTTP 边界。采用 Git Flow、Conventional Commits 和无扩展名 [CHANGELOG](CHANGELOG)。
 
-GitHub Actions 会自动检查各开发分支和 PR，在 Windows、macOS、Linux 上测试、构建并保留安装包。版本标签通过全部检查后，自动将云端构建的 wheel、源码包和 SHA256SUMS 发布到 Releases。普通分支构建不会发布版本。分支关系、发布步骤和故障处理见 [发布流程](docs/releasing.md)。
+GitHub Actions 会自动检查各开发分支和 PR，在 Windows、macOS、Linux 上测试、构建并保留安装包。版本标签通过全部检查后，自动将云端构建的 wheel、源码包、启动脚本和 SHA256SUMS 发布到 Releases。普通分支构建不会发布版本。分支关系、发布步骤和故障处理见 [发布流程](docs/releasing.md)。
 
 ## 部署边界
 

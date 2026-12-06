@@ -88,10 +88,27 @@ def main():
               "Source archive is missing the dashboard")
         check(not any(set(Path(n).parts) & {".local", ".codex", ".copilot", "credentials"}
                       for n in names), "Private paths in source archive")
+        for name in ("start-dashboard.cmd", "start-dashboard.sh"):
+            check(f"agentwiki-{version}/scripts/{name}" in names,
+                  f"Source archive is missing {name}")
+    launchers = []
+    for name in ("start-dashboard.cmd", "start-dashboard.sh"):
+        source = ROOT / "scripts" / name
+        target = dist / name
+        content = source.read_text(encoding="utf-8")
+        # The Release always has CRLF for cmd and LF for sh, regardless of the runner OS.
+        if name.endswith(".cmd"):
+            content = content.replace("\n", "\r\n")
+        expected = content.encode("utf-8")
+        if target.exists():
+            check(target.read_bytes() == expected, f"Cloud launcher mismatch: {name}")
+        else:
+            target.write_bytes(expected)
+        launchers.append(target)
     if args.smoke:
         smoke(wheel, version)
     checksums = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n"
-                        for p in (wheel, archive))
+                        for p in (wheel, archive, *launchers))
     (dist / "SHA256SUMS").write_text(checksums, encoding="utf-8", newline="\n")
     if args.tag:
         changelog = (ROOT / "CHANGELOG").read_text("utf-8")
@@ -101,10 +118,15 @@ def main():
         lines = [line.strip() for line in section[1].splitlines() if line.strip()]
         notes = "\n".join(line.removeprefix(":brief ") for line in lines)
         notes += ("\n\nBuilt by GitHub Actions after Windows, macOS and Linux checks. "
-                  "Includes a universal Python wheel, source archive and SHA256SUMS.\n\n"
+                  "Includes a universal Python wheel, source archive, start-dashboard launchers "
+                  "and SHA256SUMS.\n\n"
                   "Install the wheel in your dedicated environment, then preview and apply "
                   "client registration with `--replace-skill` to refresh existing Skills. "
-                  "Keep your private instance and follow its credential-storage rules.\n")
+                  "Keep your private instance and follow its credential-storage rules.\n\n"
+                  "Place start-dashboard.cmd (Windows) or start-dashboard.sh (macOS/Linux) "
+                  "beside your app environment and data directory. The dashboard runs in "
+                  "the foreground and stops when its terminal closes. Other layouts can set "
+                  "AGENTWIKI_PYTHON and AGENTWIKI_HOME.\n")
         (dist / "release-notes.md").write_text(notes, encoding="utf-8")
     print(f"Verified AgentWiki {version} distributions" + (" and clean install" if args.smoke else ""))
 

@@ -16,14 +16,14 @@ AgentWiki 发布带版本号的安装包，保留 `main` / `develop` 的 Git Flo
 
 每次在 Windows、macOS、Linux 上构建 UI、安装锁定的开发依赖、执行 Ruff 和测试、从源码包构建 wheel。随后检查版本与静态资源，并在干净虚拟环境安装 wheel，以合成实例验证 CLI 和两个客户端的首次注册、重新注册。运行不会访问维护者的私人 Wiki、凭据或 Agent 配置。
 
-各平台的 `dist-*` Artifact 保存 wheel、源码包和 SHA256SUMS，保留 14 天；分支构建供验证下载，不等于正式版本。正式 Release 采用同一次运行中 Ubuntu 构建并验证的通用 wheel 和源码包。
+各平台的 `dist-*` Artifact 保存 wheel、源码包、Windows/macOS/Linux 启动脚本和 SHA256SUMS，保留 14 天；分支构建供验证下载，不等于正式版本。正式 Release 采用同一次运行中 Ubuntu 构建并验证的这些文件。
 
 ## 发布版本
 
 1. 从合适的来源创建 `release/X.Y.Z` 或 `hotfix/X.Y.Z`。同步 `pyproject.toml`、`src/agentwiki/__init__.py`、`uv.lock` 中项目版本、两个前端 package 文件、README 安装示例和 DSL `CHANGELOG`。依赖未变化时不顺便更新依赖。
 2. 完成分支检查，使用 `--no-ff` 合入 `main`。在该合并提交上创建附注标签 `vX.Y.Z`，将 `main` 合回 `develop`。推送分支和标签仍须在维护者当次授权范围内；可以使用 `git push --atomic` 同步。
 3. 标签运行再次执行完整检查。发布任务要求标签为 `vMAJOR.MINOR.PATCH`、所有版本相同，且提交已经存在于远端 `main` 历史中。任一平台失败均不发布。
-4. 发布任务下载并复核本次云端 Artifact，提取 `CHANGELOG` 当前版本说明，上传三个文件到草稿 Release，成功后公开。使用 GitHub 自带的临时 `GITHUB_TOKEN`；只有发布任务具有 `contents: write`，无需添加私人 Token。普通分支、PR 和手动构建不会执行发布任务。
+4. 发布任务下载并复核本次云端 Artifact，提取 `CHANGELOG` 当前版本说明，上传安装包、源码包、两个启动脚本和校验和文件到草稿 Release，成功后公开。使用 GitHub 自带的临时 `GITHUB_TOKEN`；只有发布任务具有 `contents: write`，无需添加私人 Token。普通分支、PR 和手动构建不会执行发布任务。
 5. 使用者从 Release 下载 wheel，核对 SHA256SUMS，再更新自己的独立环境。`git pull --ff-only` 仅更新源码，不更新已经安装的程序。对已有客户端先执行 `register plan CLIENT --replace-skill`，核对实例路径与规则后执行 `register apply CLIENT --replace-skill`。注册保留无关指令并产生回滚副本；已有会话是否加载新 Skill 须另行验证。
 
 ## 失败与重试

@@ -193,6 +193,9 @@ def test_registration_preview_install_and_exact_rollback(tmp_path, store, client
     instructions.write_bytes(original)
     preview = register.plan(store, client, home)
     assert "Keep unrelated instructions." in preview["after"]
+    assert "Before starting project work" in preview["after"]
+    assert "context --scope PROJECT_SCOPE" in preview["after"]
+    assert "Before starting project work" in preview["files"]["SKILL.md"]
     assert instructions.read_bytes() == original
     assert not (home / "skills").exists()
     installed = register.apply(store, client, home)
@@ -219,12 +222,25 @@ def test_reregistration_uses_instance_rules_without_copying_private_content(tmp_
     before = store.snapshot()
     register.apply(store, client, home)
     skill = home / "skills" / "agentwiki"
+    old_instructions = (
+        "Keep unrelated instructions.\n\n"
+        f"{register.START}\nRead the agentwiki Skill when relevant.\n{register.END}\n"
+    ).encode("utf-8")
+    instructions.write_bytes(old_instructions)
+    old_skill = b"Legacy Skill: For a relevant task, load Wiki context.\n"
+    (skill / "SKILL.md").write_bytes(old_skill)
     guide = skill / "references" / "credentials.md"
     previous = b"Legacy guidance: Backups contain references, never values.\n"
     guide.write_bytes(previous)
 
     preview = register.plan(store, client, home, replace_skill=True)
     assert guide.read_bytes() == previous
+    assert instructions.read_bytes() == old_instructions
+    assert (skill / "SKILL.md").read_bytes() == old_skill
+    assert "Before starting project work" in preview["after"]
+    assert "when relevant" not in preview["after"]
+    assert "context --scope global" in preview["after"]
+    assert "ordinary programming" in preview["files"]["SKILL.md"]
     credentials = preview["files"]["references/credentials.md"]
     assert "current credential-storage and backup rules" in credentials
     assert "do not use it when the instance requires file storage" in credentials
@@ -233,6 +249,11 @@ def test_reregistration_uses_instance_rules_without_copying_private_content(tmp_
 
     result = register.apply(store, client, home, replace_skill=True)
     assert guide.read_text(encoding="utf-8") == credentials
+    assert instructions.read_text(encoding="utf-8") == preview["after"]
+    assert (skill / "SKILL.md").read_text(encoding="utf-8") == preview["files"]["SKILL.md"]
+    repeated = register.plan(store, client, home, replace_skill=True)
+    assert repeated["after"] == preview["after"]
+    assert repeated["files"] == preview["files"]
     assert register.inspect(client, home, store.root)["matches_instance"]
     assert "Keep unrelated instructions." in instructions.read_text(encoding="utf-8")
     assert config.read_bytes() == b'{"unrelated":true}\n'
@@ -244,6 +265,8 @@ def test_reregistration_uses_instance_rules_without_copying_private_content(tmp_
     assert (backup / "skill.before" / "references" / "credentials.md").read_bytes() == previous
     register.rollback(client, result["rollback_id"], home)
     assert guide.read_bytes() == previous
+    assert instructions.read_bytes() == old_instructions
+    assert (skill / "SKILL.md").read_bytes() == old_skill
 
 
 def test_linked_legacy_skill_is_preserved(tmp_path, store):

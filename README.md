@@ -28,7 +28,7 @@ Windows PowerShell：
 
 ```powershell
 python -m venv "$HOME/AgentWiki-app"
-& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.5-py3-none-any.whl
+& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.6-py3-none-any.whl
 & "$HOME/AgentWiki-app/Scripts/agentwiki.exe" --instance "$HOME/AgentWiki-data" init --name "我的 Wiki"
 ```
 
@@ -36,7 +36,7 @@ macOS / Linux：
 
 ```sh
 python3 -m venv "$HOME/AgentWiki-app"
-"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.5-py3-none-any.whl
+"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.6-py3-none-any.whl
 "$HOME/AgentWiki-app/bin/agentwiki" --instance "$HOME/AgentWiki-data" init --name "My Wiki"
 ```
 

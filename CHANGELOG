@@ -2,12 +2,15 @@
 :project AgentWiki
 :author k1d
 :desc Shared personal knowledge for agents
-:version 0.1.5
+:version 0.1.6
 :last_update 2026/12/07
 '''
 
 :history
     Unreleased
+        :brief No pending changes
+
+    0.1.6 - 2026/12/07
         :brief Show the running application version in the dashboard
         - fix: Read the footer version from the backend runtime instead of a fixed UI string
         - test: Verify runtime API and CLI versions from clean installed packages

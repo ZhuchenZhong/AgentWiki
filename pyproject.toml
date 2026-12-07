@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agentwiki"
-version = "0.1.4"
+version = "0.1.5"
 description = "A local-first personal knowledge workspace shared by Codex and Copilot."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -24,7 +24,7 @@ packages = ["src/agentwiki"]
 artifacts = ["src/agentwiki/static/**"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/web/src", "/web/index.html", "/web/package.json", "/web/package-lock.json", "/web/tsconfig.json", "/web/vite.config.ts", "/tests", "/README.md", "/LICENSE", "/THIRD_PARTY_NOTICES", "/CHANGELOG", "/pyproject.toml", "/uv.lock", "/hatch_build.py", "/docs", "/scripts"]
+include = ["/src", "/web/src", "/web/tests", "/web/index.html", "/web/package.json", "/web/package-lock.json", "/web/tsconfig.json", "/web/vite.config.ts", "/tests", "/README.md", "/LICENSE", "/THIRD_PARTY_NOTICES", "/CHANGELOG", "/pyproject.toml", "/uv.lock", "/hatch_build.py", "/docs", "/scripts"]
 
 [tool.hatch.build.targets.sdist.force-include]
 "src/agentwiki/static" = "src/agentwiki/static"

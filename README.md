@@ -16,6 +16,7 @@ AgentWiki 保存个人资料、偏好、规则、服务与工作流，让不同�
 - Codex / Copilot 指引与总 Skill 的预览、安装、备份和回滚。
 - 旧 Markdown Wiki 的提取、人工整理、预检和事务导入；导入后默认待确认。
 - 分类、搜索、编辑、历史、深浅主题、窄屏布局、私人备份下载，以及看板服务的打开、复用与关闭。
+- 正文、来源和历史版本支持 Markdown：标题、列表、引用、代码块、链接，以及 GFM 表格、任务列表、删除线和脚注。编辑、CLI 与备份保留原文；原始 HTML 显示为文字，图片作为链接展示，不自动请求外部图片。
 
 第一版使用 **总 Skill + 按需展开 + CLI**。不含 Hook、MCP、后台线程采集或自动云同步。它依靠 Agent 实际读取指引，不能保证每轮自动触发，也不会更新已有对话上下文。跨 Agent 共享同一实例已支持；跨机器目前通过显式备份/恢复，尚无双向合并或实时同步。
 
@@ -27,7 +28,7 @@ Windows PowerShell：
 
 ```powershell
 python -m venv "$HOME/AgentWiki-app"
-& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.4-py3-none-any.whl
+& "$HOME/AgentWiki-app/Scripts/python.exe" -m pip install ./agentwiki-0.1.5-py3-none-any.whl
 & "$HOME/AgentWiki-app/Scripts/agentwiki.exe" --instance "$HOME/AgentWiki-data" init --name "我的 Wiki"
 ```
 
@@ -35,7 +36,7 @@ macOS / Linux：
 
 ```sh
 python3 -m venv "$HOME/AgentWiki-app"
-"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.4-py3-none-any.whl
+"$HOME/AgentWiki-app/bin/python" -m pip install ./agentwiki-0.1.5-py3-none-any.whl
 "$HOME/AgentWiki-app/bin/agentwiki" --instance "$HOME/AgentWiki-data" init --name "My Wiki"
 ```
 
@@ -172,6 +173,7 @@ git clone https://github.com/ZhuchenZhong/AgentWiki.git
 cd AgentWiki
 npm ci --prefix web
 npm run build --prefix web
+npm test --prefix web
 uv sync --locked --all-groups
 uv run agentwiki --instance .local/demo init --name Demo
 uv run agentwiki --instance .local/demo workspace open

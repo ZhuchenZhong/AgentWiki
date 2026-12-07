@@ -2,13 +2,21 @@
 :project AgentWiki
 :author k1d
 :desc Shared personal knowledge for agents
-:version 0.1.4
-:last_update 2026/12/06
+:version 0.1.5
+:last_update 2026/12/07
 '''
 
 :history
     Unreleased
         :brief No pending changes
+
+    0.1.5 - 2026/12/07
+        :brief Render Markdown in the reading workspace
+        - feat: Render record bodies, sources and historical revisions with Markdown and GFM
+        - fix: Keep code blocks and tables readable on narrow screens and in both themes
+        - fix: Preserve multiline Markdown when editing record sources
+        - security: Preserve source text and render without executing embedded HTML or remote images
+        - test: Check Markdown rendering, unsafe content and independent footnotes in CI
 
     0.1.4 - 2026/12/06
         :brief Load applicable Wiki rules before starting project work

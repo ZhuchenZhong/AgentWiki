@@ -1,18 +1,21 @@
 {
   "name": "agentwiki-workspace",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "type": "module",
   "license": "MIT",
   "scripts": {
     "dev": "vite",
+    "test": "node --test tests/markdown.test.mjs",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
     "@heroicons/react": "2.2.0",
     "@tabler/core": "1.8.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
   },
   "devDependencies": {
     "@types/react": "19.3.3",

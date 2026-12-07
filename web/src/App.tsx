@@ -19,7 +19,7 @@ import {
   UserCircleIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
-import type { Instance, Kind, State, WikiRecord } from "./api";
+import type { Instance, Kind, Runtime, State, WikiRecord } from "./api";
 import { api, kindLabels, stateLabels } from "./api";
 import { Button } from "./components";
 import { Editor } from "./Editor";
@@ -36,6 +36,7 @@ const icons = {
 type Page = "records" | "credentials" | "connections";
 export default function App() {
   const [instance, setInstance] = useState<Instance>();
+  const [runtime, setRuntime] = useState<Runtime>();
   const [records, setRecords] = useState<WikiRecord[]>([]);
   const [page, setPage] = useState<Page>("records");
   const [kind, setKind] = useState<Kind>();
@@ -60,12 +61,14 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const [info, entries] = await Promise.all([
+      const [info, entries, running] = await Promise.all([
         api<Instance>("status"),
         api<WikiRecord[]>("entries?status=all"),
+        api<Runtime>("runtime"),
       ]);
       setInstance(info);
       setRecords(entries);
+      setRuntime(running);
     } catch (problem) {
       setError((problem as Error).message);
     } finally {
@@ -387,7 +390,7 @@ export default function App() {
           )}
         </div>
         <footer className="main-footer">
-          <span>AgentWiki 0.1.0</span>
+          <span>AgentWiki{runtime?.version ? ` ${runtime.version}` : ""}</span>
           <span>资料由你管理，Agent 按需读取。</span>
           <Cog6ToothIcon aria-hidden="true" />
         </footer>

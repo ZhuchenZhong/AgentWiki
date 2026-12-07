@@ -15,7 +15,7 @@ from pathlib import Path
 from socketserver import TCPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import register, secrets
+from . import __version__, register, secrets
 from .core import Conflict, Missing, WikiError, dumps, write_json, read_json
 
 DEFAULT_PORT = 47831
@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/status" and method == "GET":
                 result = store.status()
             elif path == "/api/runtime" and method == "GET":
-                result = {"instance_id": store.config["id"]}
+                result = {"instance_id": store.config["id"], "version": __version__}
             elif path == "/api/shutdown" and method == "POST":
                 self.respond(200, {"ok": True, "data": {"stopping": True}})
                 threading.Thread(target=self.server.shutdown, daemon=True).start()

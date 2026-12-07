@@ -10,7 +10,7 @@ from http.client import HTTPConnection
 
 import pytest
 
-from agentwiki import migrate, register, secrets, server as server_module, workspace
+from agentwiki import __version__, migrate, register, secrets, server as server_module, workspace
 from agentwiki.cli import main
 from agentwiki.core import Conflict, Store, WikiError
 from agentwiki.server import WorkspaceServer
@@ -386,6 +386,11 @@ def test_http_origin_sessions_and_revision_conflicts(store, tmp_path):
         response, _ = request("GET", "/")
         cookie = response.getheader("Set-Cookie").split(";")[0]
         headers = {"Cookie": cookie, "Origin": server.origin, "Content-Type": "application/json"}
+        response, data = request("GET", "/api/runtime", **headers)
+        assert response.status == 200
+        assert json.loads(data)["data"] == {
+            "instance_id": store.config["id"], "version": __version__,
+        }
         response, data = request("POST", "/api/entries", record(), **headers)
         assert response.status == 200
         entry = json.loads(data)["data"]

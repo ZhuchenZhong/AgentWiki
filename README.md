@@ -83,6 +83,8 @@ $env:AGENTWIKI_HOME = "$HOME/AgentWiki-data"
 
 已有 Wiki 接入需要精确替换：`--legacy-block FILE` 指定原指引的完整区块，`--replace-skill` 允许备份后替换旧 Skill。不要先手动删除入口。安装返回 `rollback_id`，可执行 `agentwiki register rollback codex ROLLBACK_ID`。安装后若文件又被修改，回滚会拒绝覆盖。`register status` 只核验文件与实例路径，不证明模型已经调用。
 
+看板页脚显示正在运行的后端版本，与该程序的 `agentwiki --version` 同源。升级程序后须停止并重启看板，再刷新页面。
+
 升级程序后，重新执行 `register plan CLIENT --replace-skill`，核对后再 `apply`。这会重新生成受管理的 Skill，并备份旧版本；长期存储偏好应保存为实例中的规则，生成的指引会要求 Agent 在凭据操作前按需读取，而不把某一用户的偏好固定到所有安装中。不相关的客户端指引和配置保留。
 
 接入语法参考 [Codex Skills](https://learn.chatgpt.com/docs/build-skills) 与 [Copilot Skills](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills)。

@@ -28,6 +28,10 @@ export type Instance = {
   states: Record<State, number>;
   credential_refs: number;
 };
+export type Runtime = {
+  instance_id: string;
+  version: string;
+};
 export type Credential = {
   alias: string;
   provider: string;

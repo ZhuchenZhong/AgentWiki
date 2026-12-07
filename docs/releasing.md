@@ -14,7 +14,7 @@ AgentWiki 发布带版本号的安装包，保留 `main` / `develop` 的 Git Flo
 
 [CI and Release](../.github/workflows/ci.yml) 在推送 `main`、`develop`、`feature/*`、`release/*`、`hotfix/*`、`v*` 标签，以及 PR 和手动运行时触发。
 
-每次在 Windows、macOS、Linux 上构建 UI、安装锁定的开发依赖、执行 Ruff 和测试、从源码包构建 wheel。随后检查版本与静态资源，并在干净虚拟环境安装 wheel，以合成实例验证 CLI 和两个客户端的首次注册、重新注册。运行不会访问维护者的私人 Wiki、凭据或 Agent 配置。
+每次在 Windows、macOS、Linux 上检查 Markdown 渲染与不可信内容处理、构建 UI、安装锁定的开发依赖、执行 Ruff 和测试、从源码包构建 wheel。随后检查版本与静态资源，并在干净虚拟环境安装 wheel，以合成实例验证 CLI 和两个客户端的首次注册、重新注册。运行不会访问维护者的私人 Wiki、凭据或 Agent 配置。Markdown 自动检查验证组件输出；浏览器中的布局、主题和编辑流程须另行实测。
 
 各平台的 `dist-*` Artifact 保存 wheel、源码包、Windows/macOS/Linux 启动脚本和 SHA256SUMS，保留 14 天；分支构建供验证下载，不等于正式版本。正式 Release 采用同一次运行中 Ubuntu 构建并验证的这些文件。
 

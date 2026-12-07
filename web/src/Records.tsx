@@ -8,6 +8,7 @@ import {
 import type { Revision, WikiRecord } from "./api";
 import { api, kindLabels, formatDate } from "./api";
 import { Button, Empty, Status } from "./components";
+import { MarkdownContent, MarkdownPreview } from "./MarkdownContent";
 
 export function Records({
   records,
@@ -68,7 +69,9 @@ export function Records({
                     <Status state={record.status} />
                   </span>
                   <strong>{record.title}</strong>
-                  <span className="row-preview">{record.body}</span>
+                  <span className="row-preview">
+                    <MarkdownPreview text={record.body} />
+                  </span>
                   <span className="row-footer">
                     <span>{record.scope}</span>
                     <span>v{record.revision}</span>
@@ -118,7 +121,7 @@ export function Records({
                   </button>
                 </div>
               )}
-              <div className="record-body">{displayed.body}</div>
+              <MarkdownContent className="record-body" text={displayed.body} />
               {displayed.tags.length > 0 && (
                 <div className="tags">
                   {displayed.tags.map((tag) => (
@@ -128,7 +131,10 @@ export function Records({
               )}
               <section className="provenance">
                 <h3>信息来源</h3>
-                <p>{displayed.source}</p>
+                <MarkdownContent
+                  className="record-source"
+                  text={displayed.source}
+                />
                 <small>更新于 {formatDate(displayed.updated_at)}</small>
               </section>
               <section className="revision-section">

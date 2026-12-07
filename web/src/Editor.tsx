@@ -224,7 +224,7 @@ export function Editor({
             </div>
           </div>
           <label className="form-label" htmlFor="body">
-            内容
+            内容（Markdown）
           </label>
           <textarea
             className="form-control body-editor"
@@ -236,12 +236,13 @@ export function Editor({
             请填写内容。
           </p>
           <label className="form-label" htmlFor="source">
-            来源
+            来源（Markdown）
           </label>
-          <input
+          <textarea
             className="form-control"
             {...source}
             maxLength={2000}
+            rows={3}
             placeholder="例如：用户于 2026-12-03 明确说明"
           />
           <p id="source-error" className="field-error" hidden={!invalid.source}>

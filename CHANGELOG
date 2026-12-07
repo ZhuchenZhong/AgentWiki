@@ -8,7 +8,9 @@
 
 :history
     Unreleased
-        :brief No pending changes
+        :brief Show the running application version in the dashboard
+        - fix: Read the footer version from the backend runtime instead of a fixed UI string
+        - test: Verify runtime API and CLI versions from clean installed packages
 
     0.1.5 - 2026/12/07
         :brief Render Markdown in the reading workspace

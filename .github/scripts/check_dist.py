@@ -115,19 +115,11 @@ def main():
         section = re.search(rf"^    {re.escape(version)} - .+\n(.*?)(?=^    \S|\Z)",
                             changelog, re.M | re.S)
         check(section, "Missing version section in CHANGELOG")
-        lines = [line.strip() for line in section[1].splitlines() if line.strip()]
-        notes = "\n".join(line.removeprefix(":brief ") for line in lines)
-        notes += ("\n\nBuilt by GitHub Actions after Windows, macOS and Linux checks. "
-                  "Includes a universal Python wheel, source archive, start-dashboard launchers "
-                  "and SHA256SUMS.\n\n"
-                  "Install the wheel in your dedicated environment, then preview and apply "
-                  "client registration with `--replace-skill` to refresh existing Skills. "
-                  "Keep your private instance and follow its credential-storage rules.\n\n"
-                  "Place start-dashboard.cmd (Windows) or start-dashboard.sh (macOS/Linux) "
-                  "beside your app environment and data directory. The dashboard runs in "
-                  "the foreground and stops when its terminal closes. Other layouts can set "
-                  "AGENTWIKI_PYTHON and AGENTWIKI_HOME.\n")
-        (dist / "release-notes.md").write_text(notes, encoding="utf-8")
+        notes_path = ROOT / "docs" / "releases" / f"{version}.md"
+        check(notes_path.is_file(), "Missing release notes; add docs/releases/VERSION.md")
+        notes = notes_path.read_text("utf-8")
+        check(notes.strip(), "Release notes must not be empty")
+        (dist / "release-notes.md").write_text(notes, encoding="utf-8", newline="\n")
     print(f"Verified AgentWiki {version} distributions" + (" and clean install" if args.smoke else ""))
 
 

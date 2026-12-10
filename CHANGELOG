@@ -3,12 +3,18 @@
 :author k1d
 :desc Shared personal knowledge for agents
 :version 0.1.6
-:last_update 2026/12/07
+:last_update 2026/12/10
 '''
 
 :history
     Unreleased
-        :brief No pending changes
+        :brief Complete rule discovery and explicit on-demand modules
+        - feat: Load mandatory rules with a complete scoped catalog and explicit module triggers
+        - feat: Expand modules by topic or ID against a stable snapshot and read exact source revisions
+        - fix: Remove the default context budget and reject insufficient explicit budgets without partial success
+        - feat: Recover tool-truncated output through verified files and consecutive character pages
+        - feat: Preserve loading settings in revisions and format-2 backups with transactional downgrade protection
+        - fix: Keep Codex and Copilot registration templates aligned with complete discovery and expansion
 
     0.1.6 - 2026/12/07
         :brief Show the running application version in the dashboard

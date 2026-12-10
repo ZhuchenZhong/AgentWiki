@@ -11,8 +11,8 @@ Commits use the maintainer's configured identity; do not add generated co-author
 Normal record updates in installed instances do not create development branches.
 
 The Python core is the authority for data validation, revisions, migration and storage.
-Both CLI and local UI use it. Support only Codex and GitHub Copilot client adapters in v0.1.
-No hooks, MCP, automatic chat harvesting, or background cloud synchronization in v0.1.
+Both CLI and local UI use it. Support only Codex and GitHub Copilot client adapters.
+No hooks, MCP, automatic chat harvesting, or background cloud synchronization.
 Registration must preview changes, preserve unrelated instructions, and support rollback.
 Use project-local dependencies. Run risk-based checks for data loss, concurrency, secrets,
 registration, migration and packaging. Document actual verification limits.

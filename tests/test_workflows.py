@@ -196,6 +196,9 @@ def test_registration_preview_install_and_exact_rollback(tmp_path, store, client
     assert "Before starting project work" in preview["after"]
     assert "context --scope PROJECT_SCOPE" in preview["after"]
     assert "Before starting project work" in preview["files"]["SKILL.md"]
+    assert "--expect-snapshot" in preview["after"]
+    assert "Review every on-demand" in preview["files"]["SKILL.md"]
+    assert "context-page" in preview["files"]["references/context.md"]
     assert instructions.read_bytes() == original
     assert not (home / "skills").exists()
     installed = register.apply(store, client, home)
@@ -254,6 +257,11 @@ def test_reregistration_uses_instance_rules_without_copying_private_content(tmp_
     repeated = register.plan(store, client, home, replace_skill=True)
     assert repeated["after"] == preview["after"]
     assert repeated["files"] == preview["files"]
+    assert "--expect-snapshot" in repeated["after"]
+    assert "context-page" in repeated["files"]["references/context.md"]
+    installed_again = register.apply(store, client, home, replace_skill=True)
+    assert (skill / "references/context.md").read_text("utf-8") == repeated["files"]["references/context.md"]
+    register.rollback(client, installed_again["rollback_id"], home)
     assert register.inspect(client, home, store.root)["matches_instance"]
     assert "Keep unrelated instructions." in instructions.read_text(encoding="utf-8")
     assert config.read_bytes() == b'{"unrelated":true}\n'

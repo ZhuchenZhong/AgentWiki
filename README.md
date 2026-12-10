@@ -55,7 +55,7 @@ agentwiki --instance PATH register status codex
 
 注册默认使用 `$CODEX_HOME` / `~/.codex` 与 `$COPILOT_HOME` / `~/.copilot`，可通过 `--agent-home` 显式指定。只在客户端目录安装指引与 Skill，程序和数据仍位于各自目录。安装后新开会话验证发现、查询和回写。
 
-生成的全局入口和 Skill 均明确要求：开始项目规划、编程、审查、测试或执行项目命令前，先读 Skill，运行 `status`，再通过 `context --scope PROJECT_SCOPE` 读取适用规则（包含全局规则）。项目 scope 尚未确定时先读 `context --scope global`。普通编程任务也适用，不必等任务提到 Wiki；个人资料和服务信息仍按需查询，不预加载凭据。该要求是客户端指引，不是 Hook 强制拦截；已有聊天需要重新读取。
+生成的全局入口和 Skill 均明确要求：开始项目规划、编程、审查、测试或执行项目命令前，先读 Skill，运行 `status`，再通过 `context --scope PROJECT_SCOPE` 完整读取必读规则和适用目录（包含 global）。项目 scope 尚未确定时先读 `context --scope global`。Agent 检查目录中的所有触发条件，按需展开匹配或不确定的专项模块；任务转入发布等新阶段时重新判断。普通编程任务也适用。个人资料和服务按需查询，不预加载凭据。该要求由客户端遵循，已有聊天需要重新读取更新后的入口。完整流程见[规则读取与按需展开](docs/context.md)。
 
 在 Codex 中输入 `$agentwiki open-dashboard`，在 Copilot 中输入 `/agentwiki open-dashboard`；关闭对应 `close-dashboard`，也支持自然语言请求。Skill 引导 Agent 调用下列 CLI，不修改客户端内置命令解析器：
 
@@ -93,13 +93,15 @@ $env:AGENTWIKI_HOME = "$HOME/AgentWiki-data"
 
 ```sh
 agentwiki --instance PATH status
-agentwiki --instance PATH context --scope project:example --budget 12000
+agentwiki --instance PATH context --scope project:example
 agentwiki --instance PATH search "回答 风格" --kind preference
 agentwiki --instance PATH read RECORD_ID
 agentwiki --instance PATH history RECORD_ID
 ```
 
-`context` 只返回适用范围内已确认的规则与偏好，包含 `global`，不会预加载个人资料或凭证。预算单位是序列化字符数；出现 `omitted` 时继续定向查询。`search` 多关键词按 AND 匹配，默认只查已确认条目，上限 100，可通过 `--limit` 调到 1000；`--status all` 包含其他状态。
+`context` 默认完整返回适用目录和必读正文，没有预算或条目数上限；旧 rule/preference 默认必读，workflow 可显式登记为按需模块。通过 `--topic`、`--include` 或 `--all` 展开，使用 `--expect-snapshot` 防止混用变更前后的规则。来源展示保留 ID、修订和短预览，完整来源可用 `read ID --revision N` 追溯。显式预算不足会失败，不再返回部分成功；工具截断时由 Agent 使用 `--output` 和 `context-page` 自动读完。参数、JSON 契约、设置示例和数据格式兼容性见[规则读取参考](docs/context.md)。
+
+`search` 多关键词按 AND 匹配，默认只查已确认条目，上限 100，可通过 `--limit` 调到 1000；`--status all` 包含其他状态。
 
 将虚构示例保存为**私人临时目录**中的 `record.json`：
 
@@ -129,6 +131,8 @@ agentwiki --instance PATH update RECORD_ID --file changes.json --expect 1 --acto
 | `scope` | 默认 `global`；项目约定使用独立范围，如 `project:example` |
 | `status` | 默认 `draft`；确认后 `active`，失效后 `archived` |
 | `tags` | 字符串列表，默认空 |
+| `loading` | 可选，始终读取或按需条件；未设置的旧规则仍必读，详见[读取设置](docs/context.md#设置读取方式) |
+| `source_summary` | 可选，最多 240 字符的简要来源，完整 source 始终保留 |
 
 CLI 通常输出 JSON：成功 `{ "ok": true, "data": ... }`；业务错误输出 stderr，退出码 2，版本冲突为 3。帮助、参数解析与前台服务启动消息为文本；`secret run` 保留子进程输出与退出码。
 

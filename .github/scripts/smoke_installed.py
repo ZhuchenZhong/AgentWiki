@@ -63,7 +63,9 @@ def main():
             instruction = home / filename
             instruction.write_text("Keep this unrelated instruction.\n", encoding="utf-8")
             common = [client, "--agent-home", str(home)]
-            cli("register", "plan", *common)
+            planned = cli("register", "plan", *common)
+            assert "--expect-snapshot" in planned["after"]
+            assert "context-page" in planned["files"]["references/context.md"]
             cli("register", "apply", *common)
             before = instruction.read_bytes()
             cli("register", "plan", *common, "--replace-skill")
@@ -74,7 +76,36 @@ def main():
             assert Path(binding["interpreter"]).resolve() == Path(sys.executable).resolve()
         status = cli("status")
         assert status["records"] == 0 and status["integrity"] == "ok"
-    print("Installed CLI, bundled UI and both client registrations passed")
+        record_file = root / "rule.json"
+        rule = {"kind": "rule", "title": "Synthetic required rule", "body": "constraint " * 1600,
+                "source": "Synthetic package check", "status": "active"}
+        record_file.write_text(json.dumps(rule), encoding="utf-8")
+        required = cli("create", "--file", str(record_file))
+        module = {**rule, "kind": "workflow", "body": "Synthetic publication procedure",
+                  "loading": {"mode": "on_demand", "when": "Before publishing.",
+                              "summary": "Read the publication procedure.", "topics": ["publish"]}}
+        record_file.write_text(json.dumps(module), encoding="utf-8")
+        optional = cli("create", "--file", str(record_file))
+        initial = cli("context")
+        assert initial["complete"] and initial["catalog_count"] == 2
+        assert initial["record_count"] == 1 and initial["deferred"] == [optional["id"]]
+        assert initial["records"][0]["body"] == required["body"]
+        expanded = cli("context", "--topic", "publish", "--expect-snapshot", initial["snapshot"])
+        assert expanded["record_count"] == 2 and not expanded["deferred"]
+        assert cli("read", required["id"], "--revision", "1") == required
+        saved = cli("context", "--all", "--output", str(root / "context.json"))
+        offset, chunks = 0, []
+        while True:
+            page = cli("context-page", saved["output"], "--sha256", saved["sha256"],
+                       "--offset", str(offset), "--length", "4000")
+            chunks.append(page["text"])
+            if page["eof"]:
+                assert page["end_offset"] == saved["characters"]
+                break
+            offset = page["next_offset"]
+        assert json.loads("".join(chunks))["data"]["record_count"] == 2
+        assert cli("status")["database_schema"] == 2
+    print("Installed CLI, context selection/pages, bundled UI and both client registrations passed")
 
 
 if __name__ == "__main__":
